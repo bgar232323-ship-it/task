@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>پنل مدیریت کارها</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+ 
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">تسک‌بورد</span>
+      </div>
+    </div>
+ 
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-filter="all">
+        <span class="nav-icon">◈</span> همه کارها
+        <span class="badge" id="badge-all">0</span>
+      </button>
+      <button class="nav-item" data-filter="todo">
+        <span class="nav-icon">○</span> انجام نشده
+        <span class="badge" id="badge-todo">0</span>
+      </button>
+      <button class="nav-item" data-filter="doing">
+        <span class="nav-icon">◑</span> در حال انجام
+        <span class="badge" id="badge-doing">0</span>
+      </button>
+      <button class="nav-item" data-filter="done">
+        <span class="nav-icon">●</span> انجام شده
+        <span class="badge" id="badge-done">0</span>
+      </button>
+      <button class="nav-item" data-filter="overdue">
+        <span class="nav-icon">⚠</span> سررسید گذشته
+        <span class="badge" id="badge-overdue">0</span>
+      </button>
+    </nav>
+ 
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">تگ‌ها</div>
+      <div class="tag-filter-list" id="tag-filter-list"></div>
+    </div>
+ 
+    <div class="sidebar-footer">
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">کل</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="stat-done">0</span>
+          <span class="stat-label">تمام</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="stat-progress">0%</span>
+          <span class="stat-label">پیشرفت</span>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </aside>
+ 
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-right">
+        <h1 class="page-title" id="page-title">همه کارها</h1>
+      </div>
+      <div class="topbar-left">
+        <div class="search-wrap">
+          <input type="text" id="search-input" class="search-input" placeholder="جستجو در عنوان، توضیحات، تگ..."/>
+          <span class="search-icon">🔍</span>
+        </div>
+        <button class="btn-new" id="btn-new">+ کار جدید</button>
+      </div>
+    </header>
+ 
+    <div class="kanban" id="kanban">
+      <div class="column">
+        <div class="col-header">
+          <span class="col-dot dot-todo"></span>
+          <span class="col-title">انجام نشده</span>
+          <span class="col-count" id="count-todo">0</span>
+        </div>
+        <div class="col-body" id="list-todo"></div>
+      </div>
+      <div class="column">
+        <div class="col-header">
+          <span class="col-dot dot-doing"></span>
+          <span class="col-title">در حال انجام</span>
+          <span class="col-count" id="count-doing">0</span>
+        </div>
+        <div class="col-body" id="list-doing"></div>
+      </div>
+      <div class="column">
+        <div class="col-header">
+          <span class="col-dot dot-done"></span>
+          <span class="col-title">انجام شده</span>
+          <span class="col-count" id="count-done">0</span>
+        </div>
+        <div class="col-body" id="list-done"></div>
+      </div>
+    </div>
+  </main>
+</div>
+ 
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">کار جدید</h2>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-id"/>
+      <div class="field">
+        <label>عنوان <span class="required">*</span></label>
+        <input type="text" id="task-title" placeholder="عنوان کار را بنویس..."/>
+      </div>
+      <div class="field">
+        <label>توضیحات</label>
+        <textarea id="task-desc" placeholder="توضیحات اختیاری..."></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>وضعیت</label>
+          <select id="task-status">
+            <option value="todo">انجام نشده</option>
+            <option value="doing">در حال انجام</option>
+            <option value="done">انجام شده</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>اولویت</label>
+          <select id="task-priority">
+            <option value="low">کم</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="high">زیاد</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>تاریخ سررسید</label>
+        <input type="date" id="task-deadline"/>
+      </div>
+      <div class="field">
+        <label>تگ‌ها (Enter بزن تا اضافه بشه)</label>
+        <div class="tags-input-wrap" id="tags-input-wrap">
+          <input type="text" class="tag-input-field" id="tag-input" placeholder="تگ بنویس..."/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="btn-cancel">انصراف</button>
+      <button class="btn-save" id="btn-save">ذخیره</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast hidden" id="toast"></div>
+ 
+<script src="/static/app.js"></script>
+</body>
+</html>
